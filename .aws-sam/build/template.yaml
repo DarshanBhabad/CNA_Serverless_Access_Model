@@ -1,0 +1,39 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: SAM Template for Practical 6 - Full Marks Version
+Globals:
+  Function:
+    Runtime: python3.12
+    Timeout: 5
+    MemorySize: 128
+Resources:
+  PracticalFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: PracticalFunction
+      Handler: app.lambda_handler
+      Policies:
+      - DynamoDBCrudPolicy:
+          TableName:
+            Ref: PracticalTable
+      Events:
+        MyApiTrigger:
+          Type: Api
+          Properties:
+            Path: /hello
+            Method: get
+    Metadata:
+      SamResourceId: PracticalFunction
+  PracticalTable:
+    Type: AWS::Serverless::SimpleTable
+Outputs:
+  PracticalApiUrl:
+    Description: API Gateway endpoint URL
+    Value:
+      Fn::Sub: https://${ServerlessRestApi}.execute-api.${AWS::Region}.amazonaws.com/Prod/hello/
+  PracticalFunctionArn:
+    Description: Lambda Function ARN
+    Value:
+      Fn::GetAtt:
+      - PracticalFunction
+      - Arn

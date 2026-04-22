@@ -1,0 +1,42 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: SAM Template for Practical 6
+
+# 1. GLOBALS SECTION ( Shared Runtime, Timeout, Memory)
+Globals:
+  Function:
+    Runtime: python3.12
+    Timeout: 5
+    MemorySize: 128
+
+Resources:
+  # 2. EVENT SOURCE MAPPING ( Correct API Configuration)
+  PracticalFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: hello_world/
+      Handler: app.lambda_handler
+      
+      # 3. RESOURCE POLICY ( Least-privilege SAM Policy Template)
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref PracticalTable
+            
+      Events:
+        MyApiTrigger:
+          Type: Api 
+          Properties:
+            Path: /hello
+            Method: get
+
+  PracticalTable:
+    Type: AWS::Serverless::SimpleTable
+
+# 4. OUTPUTS & VALIDATION ( URL & ARN for verification)
+Outputs:
+  PracticalApiUrl:
+    Description: "API Gateway endpoint URL"
+    Value: !Sub "https://${ServerlessRestApi}.execute-api.${AWS::Region}.amazonaws.com/Prod/hello/"
+  PracticalFunctionArn:
+    Description: "Lambda Function ARN"
+    Value: !GetAtt PracticalFunction.Arn
